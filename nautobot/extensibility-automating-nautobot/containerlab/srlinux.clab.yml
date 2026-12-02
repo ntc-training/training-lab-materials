@@ -1,0 +1,15 @@
+# Two Nokia SR Linux nodes with one link. Why it exists: the license-free device path; anybody can pull this image.
+# Cost (measured 2026-12-01, 2-core codespace): about 1.8 GB of memory for each node; 2 nodes is the limit on 2 cores.
+# The management network is the lab's own Docker network, so Nautobot and the worker reach each node by name.
+name: srl
+mgmt:
+  network: weanpa-lab_default
+topology:
+  kinds:
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.2
+  nodes:
+    srl1: {kind: nokia_srlinux}
+    srl2: {kind: nokia_srlinux}
+  links:
+    - endpoints: ["srl1:e1-1", "srl2:e1-1"]

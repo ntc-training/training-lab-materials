@@ -1,0 +1,93 @@
+# WEANPA lab environment: Nautobot, a Celery worker and scheduler, PostgreSQL, Redis, and three lab services that
+# Nautobot reaches by a host name with a dot (Nautobot refuses a URL host with no dot, and since 3.1.2 a loopback
+# address for a webhook): receiver.lab (webhooks), git.lab (Git repositories), librenms.lab (SSoT).
+# Why it exists: every learner runs the same Nautobot and lab services in their own GitHub codespace, with no lab pod.
+# The web port listens on 127.0.0.1 only; Codespaces forwards it privately (Ports tab, port 8080).
+# Passwords come from .env, which setup.sh creates. Never share .env.
+# restart: unless-stopped: the lab starts again when the codespace opens, unless you ran "docker compose stop".
+name: weanpa-lab
+
+x-celery: &celery
+  image: weanpa-lab:local
+  restart: unless-stopped
+  env_file: .env
+  environment: {NAUTOBOT_DOCKER_SKIP_INIT: "true"}
+  depends_on:
+    nautobot: {condition: service_healthy}
+
+# worker and beat have real healthchecks, so "docker compose up -d --wait" ends with exit code 0. Compose 2.40 (in
+# GitHub Codespaces) exits with 1 and prints "has no healthcheck configured" when a service disables its healthcheck.
+x-celery-check: &celery-check
+  interval: 60s
+  timeout: 30s
+  retries: 3
+  start_period: 120s
+
+services:
+  nautobot:
+    build: .
+    image: weanpa-lab:local
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes: ["./seed:/opt/nautobot/seed:ro", "../files-nbfund-csv:/opt/nautobot/csv:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health/"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 180s
+  worker:
+    <<: *celery
+    command: nautobot-server celery worker --loglevel INFO
+    healthcheck:
+      <<: *celery-check
+      test: ["CMD-SHELL", "nautobot-server celery inspect ping --destination celery@$$HOSTNAME"]
+  beat:
+    <<: *celery
+    command: nautobot-server celery beat --loglevel INFO
+    healthcheck:
+      <<: *celery-check
+      # Liveness only: PID 1 of this container is the beat process (the image has no ps). It proves beat runs,
+      # not that it reaches Redis or the database.
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q 'celery beat'"]
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment: {POSTGRES_DB: nautobot, POSTGRES_USER: nautobot, POSTGRES_PASSWORD: "${NAUTOBOT_DB_PASSWORD:?run ./setup.sh first}"}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nautobot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  receiver:
+    build: receiver
+    image: weanpa-receiver:local
+    restart: unless-stopped
+    environment: {WEBHOOK_SECRET: "${WEBHOOK_SECRET:?run ./setup.sh first}"}
+    ports: ["127.0.0.1:8001:8000"]
+    networks: {default: {aliases: [receiver.lab]}}
+  git:
+    build: gitserver
+    image: weanpa-git:local
+    restart: unless-stopped
+    ports: ["127.0.0.1:8002:8000"]
+    volumes: [gitrepos:/srv/git]
+    networks: {default: {aliases: [git.lab]}}
+  librenms:
+    build: librenms-mock
+    image: weanpa-librenms-mock:local
+    restart: unless-stopped
+    networks: {default: {aliases: [librenms.lab]}}
+
+volumes:
+  pgdata:
+  gitrepos:

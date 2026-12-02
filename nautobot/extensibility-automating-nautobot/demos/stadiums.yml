@@ -1,0 +1,11 @@
+# Demo 4 and Lab 7: stadium sites that build_site.py makes in Nautobot. The names (region, roles, device types,
+# platform, tenant) are the start data of the lab. Add a stadium here, then run build_site.py with its name.
+DEN01:
+  parent: United States
+  facility: Denver stadium
+  tenant: Nautobot Football Stadiums
+  racks: [den01-101, den01-102]
+  devices:
+    - {name: den01-edge-01, role: edge, device_type: DCS-7280CR2-60, platform: Arista EOS, rack: den01-101, position: 40}
+    - {name: den01-leaf-01, role: leaf, device_type: DCS-7150S-24, platform: Arista EOS, rack: den01-101, position: 44}
+    - {name: den01-leaf-02, role: leaf, device_type: DCS-7150S-24, platform: Arista EOS, rack: den01-102, position: 44}

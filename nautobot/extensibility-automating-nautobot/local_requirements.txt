@@ -1,0 +1,6 @@
+# Nautobot apps for this lab environment.
+# The two Fundamentals Lab 03 apps, so the start data matches the Fundamentals end state.
+nautobot-welcome-wizard==3.0.1
+nautobot-device-lifecycle-mgmt==4.2.1
+# Single Source of Truth with the LibreNMS integration (tested on 3.2.9).
+nautobot-ssot[librenms]==4.8.0

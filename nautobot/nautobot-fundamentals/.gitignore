@@ -1,0 +1,7 @@
+# Created by setup.sh on your computer. Never share or commit these files.
+.env
+.env.tmp
+.env.bak
+nautobot_config.py
+nautobot_config.py.tmp
+backups/

@@ -1,0 +1,70 @@
+# Nautobot Fundamentals lab environment: Nautobot, a Celery worker and scheduler, PostgreSQL and Redis.
+# Why it exists: every learner runs the same Nautobot in their own GitHub codespace, with no lab pod.
+# The web port listens on 127.0.0.1 only; Codespaces forwards it privately (Ports tab, port 8080).
+# Passwords come from .env, which setup.sh creates. Never share .env.
+# restart: unless-stopped: the lab starts again when the codespace opens, unless you ran "docker compose stop".
+name: nautobot-fundamentals-lab
+
+x-celery: &celery
+  image: nautobot-fundamentals-lab:local
+  restart: unless-stopped
+  env_file: .env
+  environment: {NAUTOBOT_DOCKER_SKIP_INIT: "true"}
+  depends_on:
+    nautobot: {condition: service_healthy}
+
+# worker and beat have real healthchecks, so "docker compose up -d --wait" ends with exit code 0. Compose 2.40 (in
+# GitHub Codespaces) exits with 1 and prints "has no healthcheck configured" when a service disables its healthcheck.
+x-celery-check: &celery-check
+  interval: 60s
+  timeout: 30s
+  retries: 3
+  start_period: 120s
+
+services:
+  nautobot:
+    build: .
+    image: nautobot-fundamentals-lab:local
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health/"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 180s
+  worker:
+    <<: *celery
+    command: nautobot-server celery worker --loglevel INFO
+    healthcheck:
+      <<: *celery-check
+      test: ["CMD-SHELL", "nautobot-server celery inspect ping --destination celery@$$HOSTNAME"]
+  beat:
+    <<: *celery
+    command: nautobot-server celery beat --loglevel INFO
+    healthcheck:
+      <<: *celery-check
+      # Liveness only: PID 1 of this container is the beat process (the image has no ps). It proves beat runs,
+      # not that it reaches Redis or the database.
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q 'celery beat'"]
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment: {POSTGRES_DB: nautobot, POSTGRES_USER: nautobot, POSTGRES_PASSWORD: "${NAUTOBOT_DB_PASSWORD:?run ./setup.sh first}"}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nautobot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+volumes:
+  pgdata:

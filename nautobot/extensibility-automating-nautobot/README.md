@@ -42,7 +42,7 @@ it and does not change it.
 - To continue, open your codespace again from **Code > Codespaces**, then run `docker compose up -d --wait` in this
   folder. This takes about 7 minutes.
 
-**Do not delete your codespace.** GitHub deletes a codespace that stays stopped for 30 days. Your lab data is then
+**Do not delete your codespace until you finish the course.** GitHub deletes a codespace that stays stopped for 30 days. Your lab data is then
 lost, and the first start takes the full time again. See
 [Configuring automatic deletion of your codespaces](https://docs.github.com/en/codespaces/setting-your-user-preferences/configuring-automatic-deletion-of-your-codespaces).
 

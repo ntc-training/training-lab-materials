@@ -40,6 +40,22 @@ has netmiko, NAPALM and pyeapi: they come with the Nautobot image.
 Other vendor images (Cisco, Juniper) need the learner's own license and a containerlab "kind" for them. They are not
 in this kit.
 
+### Example output: what you see with your own cEOS image
+
+These pictures are the real output of the steps above in a lab codespace, on 2 December 2026. You get the same
+result when you run them with your own cEOS image from Arista. Serial numbers, checksums and a folder path are
+blurred. The red box marks the result to look for.
+
+| Step | Picture |
+|---|---|
+| 1. Check, unpack and import the image | ![Checksum OK, docker import, ceos:lab in the image list](ceos-example/CE-01-import.png) |
+| 2. `./lab.sh up ceos`: two nodes running | ![clab-ceos-ceos1 and clab-ceos-ceos2 running on the lab network](ceos-example/CE-02-up.png) |
+| 3. LLDP: each node sees the other | ![show lldp neighbors on ceos1: ceos2 on Ethernet1](ceos-example/CE-03-lldp.png) |
+| 4. netmiko from the Nautobot worker | ![show version over SSH from the worker: 4.34.2F](ceos-example/CE-04-netmiko.png) |
+| 5. NAPALM from the Nautobot worker | ![get_facts from ceos2: vendor Arista, os_version 4.34.2F](ceos-example/CE-05-napalm.png) |
+| 6. The lab stays healthy with the nodes up | ![all lab containers up, Nautobot health 200](ceos-example/CE-06-health.png) |
+| 7. `./lab.sh down ceos` | ![both nodes removed](ceos-example/CE-07-down.png) |
+
 ## Test run — 2026-12-01 (private test codespace, 2 cores, 8 GB, the lab stack running)
 
 | Check | Result |

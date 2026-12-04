@@ -1,0 +1,9 @@
+# Devices in {{ site }}
+
+| Device | Role | Platform | Rack | Position |
+|---|---|---|---|---|
+{% for d in devices | map(attribute='value') | sort(attribute='name') %}
+| {{ d.name }} | {{ d.role.name if d.role else "-" }} | {{ d.platform.name if d.platform else "-" }} | {{ d.rack.name if d.rack else "-" }} | {{ d.position or "-" }} |
+{% endfor %}
+
+{{ devices | length }} devices.

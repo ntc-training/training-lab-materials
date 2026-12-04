@@ -56,6 +56,9 @@ lost, and the first start takes the full time again. See
 
 The Python scripts for the labs are in `demos/`. Their packages are installed when the codespace is created.
 
+The finished files of each lab are in `solutions/`, one folder per lab. Compare your own file with them when a step
+does not work. Each file is the same as the code block in the lab.
+
 `containerlab/` can add network devices: SR Linux, or Arista cEOS if you download your own cEOS image from Arista.
 No lab needs a device. See `containerlab/README.md`.
 

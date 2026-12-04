@@ -1,7 +1,7 @@
 #!/bin/sh
 # Creates the empty lab repositories on the first start, then runs the server. The repositories stay in a volume.
-# jobs: the Job repository (Lab 2 Jobs, Demo 2). course-data: the data repository (Demo 1 and Lab 2): config_contexts/,
-# config_context_schemas/, export_templates/ and jobs/.
+# jobs: the Job repository (Demo 4, Labs 6 and 7). course-data: the data repository (Demo 2, Labs 3 and 4):
+# config_contexts/, config_context_schemas/, export_templates/, jobs/ and custom_validators.py.
 set -eu
 for name in jobs course-data; do
   repo="/srv/git/$name.git"

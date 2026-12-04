@@ -1,6 +1,6 @@
 """Print a Markdown report of the devices in one site, from one GraphQL query with variables.
 
-Why it exists: Demo 4 and Lab 8. Test the query in GraphiQL, then run it from Python with
+Why it exists: Demo 6 and Lab 10. Test the query in GraphiQL, then run it from Python with
 variables. In 3.2 a related object that the user cannot view comes back null, so the template accepts a null.
 
 Usage (in the codespace terminal):

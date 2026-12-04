@@ -1,6 +1,6 @@
-# WEANPA lab environment: Nautobot, a Celery worker and scheduler, PostgreSQL, Redis, and three lab services that
+# WEANPA lab environment: Nautobot, a Celery worker and scheduler, PostgreSQL, Redis, and two lab services that
 # Nautobot reaches by a host name with a dot (Nautobot refuses a URL host with no dot, and since 3.1.2 a loopback
-# address for a webhook): receiver.lab (webhooks), git.lab (Git repositories), librenms.lab (SSoT).
+# address for a webhook): receiver.lab (webhooks) and git.lab (Git repositories).
 # Why it exists: every learner runs the same Nautobot and lab services in their own GitHub codespace, with no lab pod.
 # The web port listens on 127.0.0.1 only; Codespaces forwards it privately (Ports tab, port 8080).
 # Passwords come from .env, which setup.sh creates. Never share .env.
@@ -82,11 +82,6 @@ services:
     ports: ["127.0.0.1:8002:8000"]
     volumes: [gitrepos:/srv/git]
     networks: {default: {aliases: [git.lab]}}
-  librenms:
-    build: librenms-mock
-    image: weanpa-librenms-mock:local
-    restart: unless-stopped
-    networks: {default: {aliases: [librenms.lab]}}
 
 volumes:
   pgdata:

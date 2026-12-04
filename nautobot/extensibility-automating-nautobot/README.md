@@ -6,7 +6,7 @@ The step-by-step lab instructions are in the course. To enroll, see
 
 This folder runs Nautobot 3.2.9 and the lab services in your own GitHub codespace.
 
-![The lab environment: your browser, your codespace, Nautobot and the three lab services](diagrams/lab-topology.png)
+![The lab environment: your browser, your codespace, Nautobot and the two lab services](diagrams/lab-topology.png)
 
 Everything runs in your own codespace. Your browser opens Nautobot through the private port 8080 address.
 The diagram is also in `diagrams/lab-topology.drawio`, which you can open in [draw.io](https://app.diagrams.net/).
@@ -53,7 +53,6 @@ lost, and the first start takes the full time again. See
 | Nautobot | - | Ports tab, port 8080 |
 | Webhook receiver | `http://receiver.lab:8000/` | Ports tab, port 8001 |
 | Git server | `http://git.lab:8000/<name>.git` | `http://localhost:8002/<name>.git` in the terminal |
-| LibreNMS mock API | `http://librenms.lab` | - |
 
 The Python scripts for the labs are in `demos/`. Their packages are installed when the codespace is created.
 
@@ -81,7 +80,8 @@ No lab needs a device. See `containerlab/README.md`.
 ## What was tested
 
 A 2-core GitHub codespace created from this repository layout, on 2 December 2026: setup, first start, the start
-data, the six course demos, and stop and continue with the data kept.
+data, the course demos, and stop and continue with the data kept. The lab services changed on 4 December 2026.
+The new layout ran in a test codespace, not yet from this public repository.
 
 ## Versions
 

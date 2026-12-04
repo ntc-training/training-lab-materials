@@ -5,7 +5,7 @@
 # NAUTOBOT_ALLOWED_HOSTS and NAUTOBOT_CSRF_TRUSTED_ORIGINS in .env again on each run.
 set -euo pipefail
 cd "$(dirname "$0")"
-command -v docker >/dev/null || { echo "ERROR: Docker is not installed. Open the lab in GitHub Codespaces (Lab 01)."; exit 1; }
+command -v docker >/dev/null || { echo "ERROR: Docker is not installed. Open the lab in GitHub Codespaces."; exit 1; }
 VERSION=$(sed -n 's/^ARG NAUTOBOT_VERSION=//p' Dockerfile)
 [ -n "$VERSION" ] || { echo "ERROR: no ARG NAUTOBOT_VERSION line in Dockerfile"; exit 1; }
 # The base image is the Dockerfile FROM line, so the Python suffix is written in one place only.
@@ -22,9 +22,7 @@ if [ ! -f nautobot_config.py ]; then
   cat >> nautobot_config.py.tmp <<'PY'
 
 # WEANPA lab apps (added by setup.sh).
-PLUGINS = ["welcome_wizard", "nautobot_device_lifecycle_mgmt", "nautobot_ssot"]
-# librenms_permitted_values: the SSoT app imports only devices whose LibreNMS type is in this list (default: none).
-PLUGINS_CONFIG = {"nautobot_ssot": {"enable_librenms": True, "librenms_permitted_values": {"role": ["network"]}}}
+PLUGINS = ["welcome_wizard", "nautobot_device_lifecycle_mgmt"]
 PY
   mv nautobot_config.py.tmp nautobot_config.py
 fi
@@ -50,7 +48,6 @@ NAUTOBOT_SUPERUSER_EMAIL=admin@example.com
 NAUTOBOT_SUPERUSER_PASSWORD=$ADMIN_PW
 NAUTOBOT_SUPERUSER_API_TOKEN=$TOKEN
 WEBHOOK_SECRET=$(rnd 16)
-LIBRENMS_TOKEN=$(rnd 16)
 ENV
   mv .env.tmp .env
   echo "Created .env with new random passwords."

@@ -1,6 +1,6 @@
 """Start a Nautobot Job over the REST API, wait for it to finish, and print its log.
 
-Why it exists: Demo 5 and Lab 9. The same Job runs from the UI, a schedule, a Job hook or a script; this is the script.
+Why it exists: Demo 6 and Lab 11. The same Job runs from the UI, a schedule, a Job hook or a script; this is the script.
 It POSTs the run, read the job_result id from the reply, then poll the Job result until it is final.
 
 Usage (in the codespace terminal):

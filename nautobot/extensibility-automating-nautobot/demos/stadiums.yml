@@ -1,4 +1,4 @@
-# Demo 4 and Lab 7: stadium sites that build_site.py makes in Nautobot. The names (region, roles, device types,
+# Demo 6 and Lab 9: stadium sites that build_site.py makes in Nautobot. The names (region, roles, device types,
 # platform, tenant) are the start data of the lab. Add a stadium here, then run build_site.py with its name.
 DEN01:
   parent: United States

@@ -1,6 +1,6 @@
 """Build one stadium site, its racks and its devices in Nautobot from a YAML file. A second run changes nothing.
 
-Why it exists: Demo 4 and Lab 7. It has five properties: arguments, the token from the environment,
+Why it exists: Demo 6 and Lab 9. It has five properties: arguments, the token from the environment,
 a safe re-run (get, then create), 3.2 results, and logic in a function that a Job can call later.
 
 Usage (in the codespace terminal):

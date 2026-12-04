@@ -1,4 +1,4 @@
-"""Data-quality Jobs for the Lab Jobs repository (Demos 4 and 5, Labs 6 and 7).
+"""Data-quality Jobs for the jobs repository (Demos 4, 5 and 6).
 
 Why it exists: Demo 4 turns an nbshell test into a Job, ships it from Git, and adds a Job hook that runs the same
 check when a device changes. The file goes in the repository as jobs/data_quality.py.

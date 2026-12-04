@@ -1,0 +1,8 @@
+{
+  "count": 3,
+  "devices": [
+    {"hostname": "lab-rtr-01", "serial": "MOCK-SN-0001"},
+    {"hostname": "lab-rtr-02", "serial": "MOCK-SN-0002"},
+    {"hostname": "lab-rtr-03", "serial": "MOCK-SN-0003"}
+  ]
+}

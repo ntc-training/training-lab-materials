@@ -10,12 +10,12 @@ This folder runs Nautobot in your own GitHub codespace.
 Everything runs in your own codespace. Your browser opens Nautobot through the private port 8080 address.
 The diagram is also in `diagrams/lab-topology.drawio`, which you can open in [draw.io](https://app.diagrams.net/).
 
-## Create your codespace
+## Create or open your codespace
 
-1. On this repository, select **Code > Codespaces**.
-2. Select **...** > **New with options**.
-3. For **Dev container configuration**, select **Nautobot Fundamentals**.
-4. Select **Create codespace**.
+1. Open the course link: [Nautobot Fundamentals codespace](https://codespaces.new/ntc-training/training-lab-materials?quickstart=1&devcontainer_path=.devcontainer/nautobot-fundamentals/devcontainer.json).
+2. The first time, select **Create new codespace**. After that, select **Resume this codespace**.
+
+Do not select a green **Create codespace on main** or **New codespace** button. It creates a codespace with no lab files.
 
 The terminal opens in this folder. The folder `csv` holds the data files for Labs 04-07.
 
@@ -34,7 +34,7 @@ The first start takes about 15 minutes, once. Then open the **Ports** tab and se
 
 - When you finish, stop your codespace: **Code > Codespaces**, then **...** > **Stop codespace**. A codespace also
   stops itself after 30 minutes without activity. Your data stays.
-- To continue, open your codespace again from **Code > Codespaces**. Nautobot starts by itself in about 5 minutes.
+- To continue, open the course link and select **Resume this codespace**. Nautobot starts by itself in about 5 minutes.
   If `docker compose ps` shows no service as `Up`, run `docker compose up -d --wait` in this folder.
 
 **Do not delete your codespace until you finish the course.** GitHub deletes a codespace that stays stopped for 30 days. Your lab data is then

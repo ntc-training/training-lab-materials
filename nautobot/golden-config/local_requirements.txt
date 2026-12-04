@@ -1,0 +1,2 @@
+# Nautobot apps for the Golden Config lab environment. One package per line.
+# The lab starts with no app. Lab 02 Task 1 adds Golden Config here, with a fixed version.

@@ -1,0 +1,15 @@
+# Two Arista cEOS-lab nodes with one link. Why it exists: the optional vendor path. NTC never provides this image:
+# each learner downloads it with their own Arista account and imports it as ceos:lab (see README.md).
+# Tested 2026-12-02 with cEOS-lab 4.34.2F: SSH, eAPI, netmiko and NAPALM work from the Nautobot worker.
+name: ceos
+mgmt:
+  network: extensibility-lab_default
+topology:
+  kinds:
+    arista_ceos:
+      image: ceos:lab
+  nodes:
+    ceos1: {kind: arista_ceos}
+    ceos2: {kind: arista_ceos}
+  links:
+    - endpoints: ["ceos1:eth1", "ceos2:eth1"]

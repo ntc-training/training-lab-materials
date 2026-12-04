@@ -1,0 +1,6 @@
+# Python packages for the scripts in this folder (Demo 6, Labs 9, 10 and 11), pinned to the versions that ran on
+# Nautobot 3.2.9 on 2026-12-02. The codespace installs this file when it is created; Lab 9 Step 1 runs it again.
+pynautobot==3.3.0
+requests==2.34.2
+PyYAML==6.0.2
+Jinja2==3.1.6

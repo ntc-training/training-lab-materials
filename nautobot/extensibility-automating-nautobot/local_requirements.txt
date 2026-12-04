@@ -1,0 +1,4 @@
+# Nautobot apps for this lab environment.
+# The two Fundamentals Lab 03 apps, so the start data matches the Fundamentals end state.
+nautobot-welcome-wizard==3.0.1
+nautobot-device-lifecycle-mgmt==4.2.1

@@ -1,0 +1,15 @@
+- name: Device report for one stadium
+  hosts: localhost
+  gather_facts: false
+  vars:
+    site: DEN01
+    nautobot_url: "{{ lookup('env', 'NAUTOBOT_URL') }}"
+    nautobot_token: "{{ lookup('env', 'NAUTOBOT_TOKEN') }}"
+    devices: "{{ query('networktocode.nautobot.lookup', 'devices',
+                       api_endpoint=nautobot_url, token=nautobot_token,
+                       api_filter='location=' ~ site ~ ' depth=1') }}"
+  tasks:
+    - name: Write the Markdown report
+      ansible.builtin.template:
+        src: report.md.j2
+        dest: "{{ site | lower }}.md"

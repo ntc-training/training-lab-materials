@@ -1,0 +1,12 @@
+- name: Racks for HOU01
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Ensure rack hou01-105 exists
+      networktocode.nautobot.rack:
+        url: "{{ lookup('env', 'NAUTOBOT_URL') }}"
+        token: "{{ lookup('env', 'NAUTOBOT_TOKEN') }}"
+        name: hou01-105
+        location: HOU01
+        status: Active
+        state: present

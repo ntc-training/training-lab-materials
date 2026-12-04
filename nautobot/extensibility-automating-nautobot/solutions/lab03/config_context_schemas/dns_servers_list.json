@@ -1,0 +1,18 @@
+{
+  "_metadata": {
+    "name": "DNS Servers List",
+    "description": "Two or three IPv4 DNS servers, and no other key"
+  },
+  "data_schema": {
+    "type": "object",
+    "properties": {
+      "dns_servers": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": {"type": "string", "format": "ipv4"}
+      }
+    },
+    "additionalProperties": false
+  }
+}

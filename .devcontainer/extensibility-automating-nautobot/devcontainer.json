@@ -1,0 +1,19 @@
+{
+  "name": "Extensibility and Automating Nautobot",
+  "image": "mcr.microsoft.com/devcontainers/base:noble",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/sshd:1": {},
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" }
+  },
+  "hostRequirements": { "cpus": 2 },
+  "customizations": { "vscode": { "settings": { "git.openRepositoryInParentFolders": "never" } } },
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}/nautobot/extensibility-automating-nautobot",
+  "postCreateCommand": "pip install -r demos/requirements.txt",
+  "forwardPorts": [8080, 8001],
+  "portsAttributes": {
+    "8080": { "label": "Nautobot", "onAutoForward": "notify" },
+    "8001": { "label": "Webhook receiver", "onAutoForward": "silent" },
+    "8002": { "label": "Git server", "onAutoForward": "ignore" }
+  }
+}

@@ -1,0 +1,30 @@
+{
+    "cookiecutter": {
+        "codeowner_github_usernames": "",
+        "full_name": "Network to Code, LLC",
+        "email": "info@networktocode.com",
+        "github_org": "nautobot",
+        "app_name": "example_app",
+        "verbose_name": "Example App",
+        "app_slug": "example-app",
+        "project_slug": "nautobot-app-example-app",
+        "repo_url": "https://github.com/nautobot/nautobot-app-example-app",
+        "base_url": "example-app",
+        "camel_name": "ExampleApp",
+        "project_short_description": "Example App",
+        "model_class_name": "ExampleAppExampleModel",
+        "open_source_license": "Apache-2.0",
+        "docs_base_url": "https://docs.nautobot.com",
+        "docs_app_url": "https://docs.nautobot.com/projects/example-app/en/latest",
+        "__commercial": false,
+        "_extensions": [
+            "local_extensions.camel_case_to_kebab",
+            "local_extensions.camel_case_to_words",
+            "local_extensions.NautobotVersions"
+        ],
+        "_template": "gh:nautobot/cookiecutter-nautobot-app",
+        "_output_dir": ".",
+        "_repo_dir": "~/.cookiecutters/cookiecutter-nautobot-app/nautobot-app",
+        "_checkout": "nautobot-app-v3.1.4"
+    }
+}

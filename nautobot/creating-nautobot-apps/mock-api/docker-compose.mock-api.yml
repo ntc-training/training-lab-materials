@@ -1,0 +1,10 @@
+---
+# Mock device API for Lab 11. Add this file to compose_files in your App's invoke.yml.
+# Paths are relative to your App's development/ folder, because invoke runs Docker Compose from there.
+# Your App reaches the API at http://mock-api:8000/api/devices/ (no port on your codespace).
+services:
+  mock-api:
+    image: "python:3.12-alpine"
+    command: ["python", "-u", "/mock/server.py"]
+    volumes:
+      - "../../mock-api:/mock:ro"

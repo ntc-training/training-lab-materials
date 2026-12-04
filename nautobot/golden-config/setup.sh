@@ -51,6 +51,13 @@ ENV
   mv .env.tmp .env
   echo "Created .env with new random passwords."
 fi
+# Device credentials for the Golden Config Secrets (Lab 02). Lab 03 gives the devices a Secrets Group, and from then
+# on every Golden Config Job reads these two variables, also the Jobs that need no device: without them, Generate
+# Intended fails with SecretValueNotFoundError. The values are the lab device login (the optional cEOS path uses it).
+# Added only when missing, so running setup.sh again is safe and an older .env gets them too.
+for kv in GC_DEVICE_USERNAME=ntc GC_DEVICE_PASSWORD=ntc123; do
+  grep -q "^${kv%%=*}=" .env || { echo "$kv" >> .env; echo "Added ${kv%%=*} to .env (lab device login)."; }
+done
 # In GitHub Codespaces, the browser opens Nautobot at https://<codespace>-8080.app.github.dev. Nautobot must accept
 # that host name, or the page shows "Bad Request (400)". The Codespaces proxy also sends the login form with the
 # origin http://localhost:8080, so Nautobot must trust that origin too, or the login shows "CSRF failure".

@@ -1,9 +1,9 @@
-# Loads the WEANPA start data: the Nautobot Fundamentals stadium data, as Fundamentals Labs 04-07 and 12 leave it.
-# Why it exists: WEANPA labs extend the Fundamentals labs, so a new codespace starts with that data
+# Loads the course start data: the Nautobot Fundamentals stadium data, as Fundamentals Labs 04-07 and 12 leave it.
+# Why it exists: the course labs extend the Fundamentals labs, so a new codespace starts with that data
 # instead of an empty Nautobot. The CSV files are the Fundamentals lab files; the REST API imports them with the same
 # CSV import that the learner uses in the UI. The objects that the Fundamentals labs make by hand are made here.
 # Not loaded: the Lab 06 primary IP and VLAN edits, the Lab 07 termination and cable at HOU01, and the Lab 08-11 objects (validation rules, custom fields,
-# dynamic groups, saved query, tokens). No WEANPA lab uses them.
+# dynamic groups, saved query, tokens). No course lab uses them.
 # Run it with ./seed.sh, never by hand twice: it stops when the data exists.
 import time
 import urllib.request
@@ -12,7 +12,7 @@ from django.contrib.contenttypes.models import ContentType
 import requests
 import yaml
 
-from nautobot.circuits.models import Circuit, CircuitTermination, CircuitType, Provider
+from nautobot.circuits.models import Circuit, CircuitType, Provider
 from nautobot.dcim.models import (
     ConsolePortTemplate, Device, DeviceType, InterfaceTemplate, Location, LocationType, Manufacturer, Platform, Rack,
 )
@@ -42,9 +42,8 @@ def import_csv(endpoint, filename):
     """Imports one Fundamentals CSV file through the REST API. Stops on any error, so no partial seed looks done."""
     with open(f"{CSV_DIR}/{filename}", "rb") as f:
         data = f.read()
-    token = Token.objects.filter(user__is_superuser=True).first()
     r = requests.post(f"{API}/{endpoint}/", data=data, timeout=300, headers={
-        "Authorization": f"Token {token.key}", "Content-Type": "text/csv", "Accept": "application/json"})
+        "Authorization": f"Token {TOKEN.key}", "Content-Type": "text/csv", "Accept": "application/json"})
     if r.status_code != 201:
         raise SystemExit(f"FAILED {filename}: HTTP {r.status_code} {r.text[:600]}")
     rows = data.decode().strip().count("\n")
@@ -62,12 +61,20 @@ if Tenant.objects.filter(name=TENANT).exists():
                      "then ./seed.sh again.")
 
 active, planned = Status.objects.get(name="Active"), Status.objects.get(name="Planned")
+TOKEN = Token.objects.filter(user__is_superuser=True).first()
+if TOKEN is None:
+    raise SystemExit("No API token for the admin user. Check NAUTOBOT_SUPERUSER_API_TOKEN in .env.")
+# Download the device types before the first write, so a network error cannot leave a partial seed.
+SPECS = {}
+for path in DEVICE_TYPES:
+    with urllib.request.urlopen(f"{LIBRARY}/{path}.yaml", timeout=60) as resp:  # noqa: S310 - fixed https URL
+        SPECS[path] = yaml.safe_load(resp.read())
 
 # Lab 04: location types, tenant, locations, racks. Lab 07 Step 4-1 adds circuit terminations to Site.
 region = LocationType.objects.create(name="Region")
 site = LocationType.objects.create(name="Site", parent=region)
 site.content_types.set([ct(x) for x in ("dcim.device", "dcim.rack", "ipam.prefix", "ipam.vlan")]
-                       + [ContentType.objects.get_for_model(CircuitTermination)])
+                       + [ct("circuits.circuittermination")])
 building = LocationType.objects.create(name="Building", parent=site)
 building.content_types.set([ct("dcim.device"), ct("dcim.rack")])
 floor = LocationType.objects.create(name="Floor", parent=building)
@@ -87,8 +94,7 @@ Rack(location=hou, name="hou01-101", status=planned, tenant=tenant, type="4-post
 # Lab 05: device types from the devicetype-library (the Welcome Wizard source), roles, platforms, devices.
 import_csv("dcim/manufacturers", "04_manufacturers.csv")
 for path, model in DEVICE_TYPES.items():
-    with urllib.request.urlopen(f"{LIBRARY}/{path}.yaml", timeout=60) as resp:  # noqa: S310 - fixed https URL
-        spec = yaml.safe_load(resp.read())
+    spec = SPECS[path]
     dt = DeviceType(manufacturer=Manufacturer.objects.get(name=spec["manufacturer"]), model=model,
                     part_number=spec.get("part_number", ""), u_height=spec.get("u_height", 1),
                     is_full_depth=spec.get("is_full_depth", True))
@@ -133,7 +139,7 @@ transit.validated_save()
 import_csv("circuits/circuits", "15_circuits.csv")
 Circuit(provider=sampleco, cid="sampleco-123456789", circuit_type=transit, status=active, tenant=tenant).validated_save()
 
-# Lab 12: HOU01 and the AUS01 racks are Planned, and the rack hou01-103 exists.
+# Fundamentals Lab 12: HOU01 and the AUS01 racks are Planned, and the rack hou01-103 exists.
 hou.status = planned
 hou.validated_save()
 for r in Rack.objects.filter(location__name="AUS01"):

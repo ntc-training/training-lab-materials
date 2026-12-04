@@ -38,7 +38,8 @@ TEMPLATE = """# Devices in {{ site }}
 
 
 def main(site):
-    nb = pynautobot.api(os.environ.get("NAUTOBOT_URL", "http://localhost:8080"), token=os.environ["NAUTOBOT_TOKEN"])
+    token = os.environ.get("NAUTOBOT_TOKEN") or sys.exit("Set NAUTOBOT_TOKEN first: export NAUTOBOT_TOKEN=<your API token>")
+    nb = pynautobot.api(os.environ.get("NAUTOBOT_URL", "http://localhost:8080").rstrip("/"), token=token)
     reply = nb.graphql.query(query=QUERY, variables={"location": [site]}).json
     if reply.get("errors"):
         sys.exit(f"GraphQL errors: {reply['errors']}")

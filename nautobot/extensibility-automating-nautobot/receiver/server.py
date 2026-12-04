@@ -1,4 +1,4 @@
-# Webhook receiver for the WEANPA webhook lab (webhooks stay inside the codespace).
+# Webhook receiver for the webhook lab (webhooks stay inside the codespace).
 # Why it exists: a learner sees the full message that Nautobot sends (headers and body), and whether its signature
 # is valid, with no Slack account and no public site.
 # POST any path: keeps the message and prints it to the log. GET /: a page with the last 20 messages, newest first.
@@ -29,7 +29,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = json.loads(body)
             text = json.dumps(data, indent=2)
-            event = f"{data.get('event', '?')} {data.get('model', '?')} by {data.get('username', '?')}"
+            if isinstance(data, dict):
+                event = f"{data.get('event', '?')} {data.get('model', '?')} by {data.get('username', '?')}"
+            else:  # a custom body template can send a JSON list or a single value
+                event = f"JSON {type(data).__name__}, not an object"
         except ValueError:
             text, event = body.decode(errors="replace"), "not JSON"
         msg = {"time": time.strftime("%H:%M:%S"), "path": self.path, "event": event, "headers": dict(self.headers),

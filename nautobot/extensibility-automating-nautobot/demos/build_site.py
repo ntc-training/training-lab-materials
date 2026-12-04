@@ -17,33 +17,41 @@ import yaml
 
 
 def ensure(endpoint, lookup, create):
-    """Get the object that matches `lookup`, or create it. Returns the object and True when it made a change."""
+    """Get the object that matches `lookup`, or create it. Returns the object and '+' (new) or '=' (already there)."""
     obj = endpoint.get(**lookup)
     if obj:
-        return obj, False
-    return endpoint.create(**lookup, **create), True
+        return obj, "="
+    return endpoint.create(**lookup, **create), "+"
+
+
+def need(endpoint, what, **lookup):
+    """Get one object that must exist already, or stop with a clear line that names it."""
+    obj = endpoint.get(**lookup)
+    if obj is None:
+        sys.exit(f"No {what} {lookup} in Nautobot. Check the name in the YAML file.")
+    return obj
 
 
 def build_site(nb, name, spec):
     """Make the site, its racks and its devices. Returns one line for each object; '+' marks a new object."""
-    tenant = nb.tenancy.tenants.get(name=spec["tenant"])
-    site, new = ensure(nb.dcim.locations, {"name": name}, {
-        "location_type": nb.dcim.location_types.get(name="Site").id,
-        "parent": nb.dcim.locations.get(name=spec["parent"]).id,
+    tenant = need(nb.tenancy.tenants, "tenant", name=spec["tenant"])
+    site, mark = ensure(nb.dcim.locations, {"name": name}, {
+        "location_type": need(nb.dcim.location_types, "location type", name="Site").id,
+        "parent": need(nb.dcim.locations, "parent location", name=spec["parent"]).id,
         "status": "Active", "tenant": tenant.id, "facility": spec.get("facility", "")})
-    lines = [("+" if new else "=", "location", name)]
+    lines = [(mark, "location", name)]
     for rack_name in spec["racks"]:
-        _, new = ensure(nb.dcim.racks, {"name": rack_name, "location": site.id},
-                        {"status": "Active", "tenant": tenant.id, "u_height": 48})
-        lines.append(("+" if new else "=", "rack", rack_name))
+        _, mark = ensure(nb.dcim.racks, {"name": rack_name, "location": site.id},
+                         {"status": "Active", "tenant": tenant.id, "u_height": 48})
+        lines.append((mark, "rack", rack_name))
     for dev in spec["devices"]:
-        _, new = ensure(nb.dcim.devices, {"name": dev["name"], "location": site.id}, {
-            "role": nb.extras.roles.get(name=dev["role"]).id,
-            "device_type": nb.dcim.device_types.get(model=dev["device_type"]).id,
-            "platform": nb.dcim.platforms.get(name=dev["platform"]).id,
-            "rack": nb.dcim.racks.get(name=dev["rack"], location=site.id).id,
+        _, mark = ensure(nb.dcim.devices, {"name": dev["name"], "location": site.id}, {
+            "role": need(nb.extras.roles, "role", name=dev["role"]).id,
+            "device_type": need(nb.dcim.device_types, "device type", model=dev["device_type"]).id,
+            "platform": need(nb.dcim.platforms, "platform", name=dev["platform"]).id,
+            "rack": need(nb.dcim.racks, "rack", name=dev["rack"], location=site.id).id,
             "position": dev["position"], "face": "front", "status": "Active", "tenant": tenant.id})
-        lines.append(("+" if new else "=", "device", dev["name"]))
+        lines.append((mark, "device", dev["name"]))
     return lines
 
 
@@ -55,9 +63,12 @@ def main():
     if not os.environ.get("NAUTOBOT_TOKEN"):
         sys.exit("Set NAUTOBOT_TOKEN to your API token. The script never holds a token.")
     with open(args.file) as f:
-        spec = yaml.safe_load(f)[args.site]
+        sites = yaml.safe_load(f)
+    if args.site not in sites:
+        sys.exit(f"No site {args.site!r} in {args.file}. Sites in the file: {', '.join(sites)}")
+    spec = sites[args.site]
 
-    nb = pynautobot.api(os.environ.get("NAUTOBOT_URL", "http://localhost:8080"), token=os.environ["NAUTOBOT_TOKEN"])
+    nb = pynautobot.api(os.environ.get("NAUTOBOT_URL", "http://localhost:8080").rstrip("/"), token=os.environ["NAUTOBOT_TOKEN"])
     try:
         lines = build_site(nb, args.site, spec)
     except pynautobot.RequestError as err:

@@ -3,7 +3,7 @@
 # The management network is the lab's own Docker network, so Nautobot and the worker reach each node by name.
 name: srl
 mgmt:
-  network: weanpa-lab_default
+  network: extensibility-lab_default
 topology:
   kinds:
     nokia_srlinux:

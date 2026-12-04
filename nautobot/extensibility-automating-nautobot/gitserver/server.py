@@ -1,4 +1,4 @@
-# Git server for the WEANPA labs (the Git server is inside the codespace, so the labs need no GitHub repository).
+# Git server for the course labs (the Git server is inside the codespace, so the labs need no GitHub repository).
 # Why it exists: Nautobot syncs Jobs from a Git repository, and a learner pushes to it from the codespace terminal.
 # It runs "git http-backend" (the smart HTTP protocol that ships with Git) for each request. Push is allowed:
 # every repository has http.receivepack set to true. There is no login: the server is reachable only inside the
@@ -11,9 +11,24 @@ ROOT = "/srv/git"
 
 
 class Handler(BaseHTTPRequestHandler):
+    def read_body(self):
+        """The request body. A large git push comes in chunks (Transfer-Encoding: chunked) with no Content-Length."""
+        if "chunked" not in self.headers.get("Transfer-Encoding", "").lower():
+            length = int(self.headers.get("Content-Length") or 0)
+            return self.rfile.read(length) if length else b""
+        parts = []
+        while True:
+            size = int(self.rfile.readline().split(b";")[0].strip() or b"0", 16)
+            if size == 0:
+                self.rfile.readline()  # the empty line after the last chunk
+                return b"".join(parts)
+            parts.append(self.rfile.read(size))
+            self.rfile.readline()  # the line end after each chunk
+
     def handle_git(self):
         path, _, query = self.path.partition("?")
-        length = int(self.headers.get("Content-Length") or 0)
+        body = self.read_body()
+        length = len(body)
         env = {
             "PATH": os.environ["PATH"], "GIT_PROJECT_ROOT": ROOT, "GIT_HTTP_EXPORT_ALL": "1",
             "REQUEST_METHOD": self.command, "PATH_INFO": path, "QUERY_STRING": query,
@@ -23,7 +38,6 @@ class Handler(BaseHTTPRequestHandler):
         }
         if self.headers.get("Content-Encoding"):
             env["HTTP_CONTENT_ENCODING"] = self.headers["Content-Encoding"]
-        body = self.rfile.read(length) if length else b""
         run = subprocess.run(["git", "http-backend"], input=body, env=env, capture_output=True, check=False)  # noqa: S603, S607
         if run.returncode != 0:
             error = run.stderr or b"git http-backend failed with no message"

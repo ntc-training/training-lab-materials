@@ -3,7 +3,7 @@
 # Tested 2026-12-02 with cEOS-lab 4.34.2F: SSH, eAPI, netmiko and NAPALM work from the Nautobot worker.
 name: ceos
 mgmt:
-  network: weanpa-lab_default
+  network: extensibility-lab_default
 topology:
   kinds:
     arista_ceos:

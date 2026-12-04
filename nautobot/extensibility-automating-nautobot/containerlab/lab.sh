@@ -10,7 +10,7 @@ FILE="$TOPO.clab.yml"
 command -v containerlab >/dev/null || { echo "ERROR: containerlab is not installed. Run ./install.sh first."; exit 1; }
 case "$ACTION" in
   up)
-    docker network inspect weanpa-lab_default >/dev/null 2>&1 || { echo "ERROR: the lab is not running. In the kit folder: docker compose up -d --wait"; exit 1; }
+    docker network inspect extensibility-lab_default >/dev/null 2>&1 || { echo "ERROR: the lab is not running. In the kit folder: docker compose up -d --wait"; exit 1; }
     IMAGE=$(sed -n 's/^ *image: *//p' "$FILE")
     if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
       if [ "$TOPO" = ceos ]; then

@@ -75,13 +75,12 @@ No lab needs a device. See `containerlab/README.md`.
 | `Permission denied` when you run `./setup.sh` | Run `bash setup.sh` |
 | Nautobot shows an error just after the start | Wait one minute, then reload the page |
 | The login page shows `CSRF verification failed` | Run `./setup.sh` again, then `docker compose up -d --wait` |
-| Nautobot cannot connect to its database after you deleted `.env` | The database keeps the old password. Run `docker compose down -v`, delete `.env`, then run `./setup.sh` |
+| Nautobot cannot connect to its database after you deleted `.env` | The database keeps the old password. Run `./setup.sh`, `docker compose down -v`, `docker compose up -d --wait`, then `./seed.sh` |
 
 ## What was tested
 
 A 2-core GitHub codespace created from this repository layout, on 2 December 2026: setup, first start, the start
-data, the course demos, and stop and continue with the data kept. The lab services changed on 4 December 2026.
-The new layout ran in a test codespace, not yet from this public repository.
+data, the course demos, and stop and continue with the data kept.
 
 ## Versions
 

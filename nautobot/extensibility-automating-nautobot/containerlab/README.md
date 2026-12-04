@@ -1,6 +1,6 @@
 # Optional network devices (containerlab)
 
-**Why it exists:** the WEANPA labs need no network devices; their devices are Nautobot records. This folder lets a
+**Why it exists:** the course labs need no network devices; their devices are Nautobot records. This folder lets a
 learner, an instructor or a partner add real device containers beside the lab stack, for an optional exercise or a
 later course. Nothing here runs unless you start it. It follows the public `nautobot/100-days-of-nautobot` pattern.
 
@@ -20,7 +20,7 @@ cd containerlab
 ./lab.sh down srlinux      # ALWAYS before "docker compose down" (see the table below)
 ```
 
-The nodes use the lab's own Docker network (`weanpa-lab_default`). Nautobot and the worker reach each node by its
+The nodes use the lab's own Docker network (`extensibility-lab_default`). Nautobot and the worker reach each node by its
 short name (`srl1`), its container name (`clab-srl-srl1`) or its IP address. SR Linux default login: `admin` /
 `NokiaSrl1!`.
 

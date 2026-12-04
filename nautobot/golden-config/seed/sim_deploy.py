@@ -4,7 +4,8 @@
 # pushes the file to the course Git server and sets the plan to Completed. The learner then runs the Compliance
 # Job again and sees the feature turn green. The lab text calls it a simulation.
 # Runs inside the nautobot container through sim-deploy.sh (nbshell). Prints one line per plan and a last line
-# "simulated: N" so the wrapper can check that it finished.
+# "simulated: N of M". Exits 0 only when every Approved plan (at least one) was applied; sim-deploy.sh checks that.
+# A plan becomes Completed only after its backup file is pushed, so a failed push leaves it Approved for a re-run.
 import os
 import subprocess
 import tempfile
@@ -17,27 +18,46 @@ from nautobot.extras.models import Status
 from nautobot_golden_config.models import ConfigPlan
 from nautobot_golden_config.utilities.helper import get_device_to_settings_map
 
-approved = ConfigPlan.objects.filter(status__name="Approved").select_related("device__platform").order_by("created")
-if not approved.exists():
+IDENT = ["-c", "user.name=Simulated deploy", "-c", "user.email=sim@lab"]
+
+
+def git(*args, cwd=None):
+    """Run git; on failure print git's own message and return None."""
+    try:
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as err:
+        print(f"ERROR git {args[0]}: {(err.stderr or err.stdout).strip()}")
+        return None
+
+
+approved = list(
+    ConfigPlan.objects.filter(status__name="Approved").select_related("device__platform").order_by("created")
+)
+if not approved:
     print("ERROR: no config plan has the status Approved. Approve a plan in Golden Config > Config Plans first.")
-    print("simulated: 0")
-else:
-    completed = Status.objects.get(name="Completed")
-    settings_map = get_device_to_settings_map(queryset=Device.objects.filter(config_plan__in=approved).distinct())
-    work = tempfile.mkdtemp()
-    clones = {}  # remote URL -> local clone, one clone per backup repository
-    done = 0
+completed = Status.objects.get(name="Completed")
+settings_map = get_device_to_settings_map(queryset=Device.objects.filter(config_plan__in=approved).distinct())
+done = 0
+with tempfile.TemporaryDirectory() as work:
+    repos = {}  # (remote URL, branch) -> {"dir": local clone or None, "plans": plans applied to it}
     for plan in approved:
         device = plan.device
         setting = settings_map.get(device.id)
         if setting is None or setting.backup_repository is None:
             print(f"SKIP {device.name}: no Golden Config setting with a backup repository")
             continue
-        url = setting.backup_repository.remote_url
-        if url not in clones:
-            clones[url] = os.path.join(work, str(len(clones)))
-            subprocess.run(["git", "clone", "-q", url, clones[url]], check=True)
-        repo = clones[url]
+        backup = setting.backup_repository
+        key = (backup.remote_url, backup.branch or "")
+        if key not in repos:
+            target = os.path.join(work, str(len(repos)))
+            branch = ["-b", backup.branch] if backup.branch else []
+            # Only the latest commit is needed; a push from a shallow clone works (tested on the course Git server).
+            cloned = git("clone", "-q", "--depth", "1", "--single-branch", *branch, backup.remote_url, target)
+            repos[key] = {"dir": target if cloned else None, "plans": []}
+        repo = repos[key]["dir"]
+        if repo is None:
+            print(f"SKIP {device.name}: could not clone {backup.remote_url}")
+            continue
         path = os.path.join(repo, render_jinja2(setting.backup_path_template, {"obj": device}))
         if not os.path.exists(path):
             print(f"SKIP {device.name}: no backup file {os.path.relpath(path, repo)}. Run the backup first.")
@@ -49,15 +69,24 @@ else:
         future = running.future(get_hconfig(platform, plan.config_set))
         with open(path, "w", encoding="utf-8") as handle:
             handle.write("\n".join(future.dump_simple()) + "\n")
-        plan.status = completed
-        plan.validated_save()
-        done += 1
-        print(f"APPLIED {device.name} ({plan.plan_type} plan): {plan.config_set.strip()}")
-    for url, repo in clones.items():
-        git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
-        if git("status", "--porcelain").stdout.strip():
-            git("-c", "user.name=Simulated deploy", "-c", "user.email=sim@lab", "commit", "-qam",
-                "Simulated deploy of approved config plans")
-            git("push", "-q", "origin", "HEAD")
+        repos[key]["plans"].append(plan)
+    for (url, branch), repo in repos.items():
+        if not repo["plans"]:
+            continue
+        changed = git("status", "--porcelain", cwd=repo["dir"])
+        if changed is None:
+            continue
+        if changed.stdout.strip():
+            if not git(*IDENT, "commit", "-qam", "Simulated deploy of approved config plans", cwd=repo["dir"]):
+                continue
+            if not git("push", "-q", "origin", f"HEAD:{branch}" if branch else "HEAD", cwd=repo["dir"]):
+                print(f"ERROR: nothing was pushed to {url}. The plans for it stay Approved; run the script again.")
+                continue
             print(f"PUSHED {url}")
-    print(f"simulated: {done}")
+        for plan in repo["plans"]:
+            plan.status = completed
+            plan.validated_save()
+            done += 1
+            print(f"APPLIED {plan.device.name} ({plan.plan_type} plan): {plan.config_set.strip()}")
+print(f"simulated: {done} of {len(approved)}")
+raise SystemExit(0 if approved and done == len(approved) else 1)

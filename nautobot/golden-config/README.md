@@ -3,12 +3,12 @@
 This folder is the lab environment for the Network to Code Golden Config course: Nautobot 3.2.9, the course Git
 server and five lab devices (backup files only). Lab 01 of the course gives every step with pictures.
 
-## Open the lab environment
+## Create or open your codespace
 
-1. On this repository, select **Code > Codespaces**.
-2. Select **...** > **New with options**.
-3. For **Dev container configuration**, select **Golden Config**.
-4. Select **Create codespace**.
+1. Open the course link: [Golden Config codespace](https://codespaces.new/ntc-training/training-lab-materials?quickstart=1&devcontainer_path=.devcontainer/golden-config/devcontainer.json).
+2. The first time, select **Create new codespace**. After that, select **Resume this codespace**.
+
+Do not select a green **Create codespace on main** or **New codespace** button. It creates a codespace with no lab files.
 
 The terminal opens in this folder.
 
@@ -40,9 +40,11 @@ device.
 
 ## Stop and continue
 
-1. When you finish, stop the codespace: **Code > Codespaces > ... > Stop codespace**. GitHub also stops it after
-   30 minutes with no activity.
-2. To continue, open the same codespace again and run `docker compose up -d --wait`.
+1. When you finish, stop the codespace: open https://github.com/codespaces, select **...** on your codespace, then
+   **Stop codespace**. GitHub also stops it after 30 minutes with no activity.
+2. To continue, open the course link and select **Resume this codespace**. The lab starts again by itself. Run
+   `docker compose ps`: all six services show **Up**. If no service shows **Up** (for example, you stopped the lab
+   with `docker compose stop`), run `docker compose up -d --wait`.
 
 **Do not delete your codespace until you finish the course.** Your lab data is in it. GitHub deletes a codespace
 that stays stopped for 30 days, and your lab data is then lost. See

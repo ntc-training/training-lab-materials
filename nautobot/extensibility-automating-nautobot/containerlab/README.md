@@ -42,7 +42,7 @@ in this kit.
 
 ### Example output: what you see with your own cEOS image
 
-These pictures are the real output of the steps above in a lab codespace, on 2 December 2026. You get the same
+These pictures are the real output of the steps above in a lab codespace, on 2 December 2026 (picture 6 on 7 December 2026, with the current 7-service kit). You get the same
 result when you run them with your own cEOS image from Arista. Serial numbers, checksums and a folder path are
 blurred. The red box marks the result to look for.
 

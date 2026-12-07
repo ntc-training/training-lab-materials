@@ -13,10 +13,10 @@ The diagram is also in `diagrams/lab-topology.drawio`, which you can open in [dr
 
 ## Create your codespace
 
-1. On this repository, select **Code > Codespaces**.
-2. Select **...** > **New with options**.
-3. For **Dev container configuration**, select **Extensibility and Automating Nautobot**.
-4. Select **Create codespace**.
+Open the course link: [Extensibility and Automating Nautobot codespace](https://codespaces.new/ntc-training/training-lab-materials?quickstart=1&devcontainer_path=.devcontainer%2Fextensibility-automating-nautobot%2Fdevcontainer.json), then select **Create new codespace**.
+Do not select a green **Create codespace on main** or **New codespace** button: they create a codespace with the
+wrong lab files. Then rename the codespace to `Extensibility and Automating Nautobot` on
+https://github.com/codespaces (**...** > **Rename**).
 
 The terminal opens in this folder.
 
@@ -39,7 +39,7 @@ it and does not change it.
 
 - When you finish, stop your codespace: **Code > Codespaces**, then **...** > **Stop codespace**. A codespace also
   stops itself after 30 minutes without activity. Your data stays.
-- To continue, open your codespace again from **Code > Codespaces**, then run `docker compose up -d --wait` in this
+- To continue, open the course link again and select **Resume this codespace**, then run `docker compose up -d --wait` in this
   folder. This takes about 7 minutes.
 
 **Do not delete your codespace until you finish the course.** GitHub deletes a codespace that stays stopped for 30 days. Your lab data is then

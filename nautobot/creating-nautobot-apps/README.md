@@ -5,7 +5,7 @@ lab instructions are in the course. To enroll, see [Network to Code training](ht
 
 This folder runs Nautobot and your Nautobot Apps in your own GitHub codespace.
 
-![The lab environment: your browser, your codespace, and the six containers of one App](diagrams/lab-topology.png)
+![The lab environment: your browser, your codespace, the six containers of one App, and the mock API of Lab 11](diagrams/lab-topology.png)
 
 Everything runs in your own codespace. Your browser opens Nautobot through the private port 8080 address.
 The diagram is also in `diagrams/lab-topology.drawio`, which you can open in [draw.io](https://app.diagrams.net/).
@@ -17,10 +17,12 @@ The diagram is also in `diagrams/lab-topology.drawio`, which you can open in [dr
 
 ## Create your codespace
 
-1. On this repository, select **Code > Codespaces**.
-2. Select **...** > **New with options**.
-3. For **Dev container configuration**, select **Creating Nautobot Apps**.
-4. Select **Create codespace**.
+Create and open your codespace only from the course link. Do not select a green **Create codespace on main** or
+**New codespace** button: these buttons create a codespace without the course configuration.
+
+1. Open the course link: [Creating Nautobot Apps codespace](https://codespaces.new/ntc-training/training-lab-materials?quickstart=1&devcontainer_path=.devcontainer%2Fcreating-nautobot-apps%2Fdevcontainer.json).
+2. The page shows **No codespace to resume**. Select **Create new codespace**.
+3. Optional: on https://github.com/codespaces, select **...** > **Rename** and enter `Creating Nautobot Apps`.
 
 The codespace has Docker, Python 3.12, Poetry, Invoke and Cookiecutter. It uses Nautobot 3.2.9.
 
@@ -37,7 +39,8 @@ When the codespace opens, wait until the terminal says that it is finished. Then
 
 1. When you finish, stop the codespace: **Code > Codespaces > ... > Stop codespace**. GitHub also stops it after
    30 minutes with no activity. Your work stays.
-2. To continue, open the same codespace again. In the folder of your App, run `invoke start`.
+2. To continue, open the course link again and select **Resume this codespace**. In the folder of your App, run
+   `invoke start`.
 
 **Do not delete your codespace.** Your work is in it. GitHub deletes a codespace that stays stopped for 30 days,
 and your work is then lost. See

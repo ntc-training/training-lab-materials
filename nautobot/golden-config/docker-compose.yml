@@ -1,6 +1,6 @@
 # Golden Config lab environment: Nautobot, a Celery worker and scheduler, PostgreSQL, Redis, and the course Git server.
 # Why it exists: every learner runs the same Nautobot and Git server in their own GitHub codespace, with no lab pod
-# and no GitHub repository (decision D2). The labs have no network devices (D3): the Git server holds their backups.
+# and no GitHub repository. The labs have no network devices: the Git server holds their backups.
 # Nautobot reaches the Git server as git.lab (Nautobot refuses a URL host with no dot); the learner's terminal reaches
 # it at http://localhost:8002 (repo-file viewing, option A). Both ports listen on 127.0.0.1 only.
 # Passwords come from .env, which setup.sh creates. Never share .env.

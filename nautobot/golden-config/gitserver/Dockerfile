@@ -1,4 +1,4 @@
-# The course Git server (decision D2): smart HTTP, clone and push, no authentication, inside the codespace only.
+# The course Git server: smart HTTP, clone and push, no authentication, inside the codespace only.
 # Why it exists: the labs need backups, intended and templates repositories with no GitHub account or token.
 # The templates repository is the public NTC repo at a fixed commit, so every learner gets the same templates.
 FROM python:3.12-alpine

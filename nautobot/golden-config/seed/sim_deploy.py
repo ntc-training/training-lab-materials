@@ -1,4 +1,4 @@
-# Simulated deploy for the Golden Config lab (D3: the lab codespace has no devices).
+# Simulated deploy for the Golden Config lab: the lab codespace has no devices.
 # Why it exists: learners cannot run Deploy Selected, because no device answers. This script does what a deploy
 # would do to the device, but to the device's backup file: it applies the commands of each Approved config plan,
 # pushes the file to the course Git server and sets the plan to Completed. The learner then runs the Compliance

@@ -3,9 +3,15 @@
 This folder is the lab environment for the Network to Code Golden Config course: Nautobot 3.2.9, the course Git
 server and five lab devices (backup files only). Lab 01 of the course gives every step with pictures.
 
+![The lab environment: your browser, your codespace, the six containers and the course Git server](diagrams/lab-topology.png)
+
+Everything runs in your own codespace. Golden Config keeps its backups, intended configurations and templates in
+the course Git server. The diagram is also in `diagrams/lab-topology.drawio`, which you can open in
+[draw.io](https://app.diagrams.net/).
+
 ## Create or open your codespace
 
-1. Open the course link: [Golden Config codespace](https://codespaces.new/ntc-training/training-lab-materials?quickstart=1&devcontainer_path=.devcontainer/golden-config/devcontainer.json).
+1. Open the course link: [Golden Config codespace](https://codespaces.new/ntc-training/training-lab-materials?quickstart=1&devcontainer_path=.devcontainer%2Fgolden-config%2Fdevcontainer.json).
 2. The first time, select **Create new codespace**. After that, select **Resume this codespace**.
 
 Do not select a green **Create codespace on main** or **New codespace** button. It creates a codespace with no lab files.

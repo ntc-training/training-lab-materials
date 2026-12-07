@@ -1,5 +1,5 @@
 # Nautobot for the Golden Config (WNCC) labs.
-# Why it exists: one small file holds the Nautobot version and the apps. The course runs on 3.2.9 (decision D4).
+# Why it exists: one small file holds the Nautobot version and the apps. The course runs on 3.2.9.
 ARG NAUTOBOT_VERSION=3.2.9
 FROM networktocode/nautobot:${NAUTOBOT_VERSION}-py3.12
 ARG NAUTOBOT_VERSION

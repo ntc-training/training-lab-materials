@@ -1,0 +1,14 @@
+---
+_metadata:
+  name: "United Kingdom DNS Servers"
+  weight: 2000
+  is_active: true
+  config_context_schema: "DNS Servers List"
+  locations:
+    - name: "United Kingdom"
+  roles:
+    - name: "edge"
+    - name: "distribution"
+dns_servers:
+  - "192.0.2.111"
+  - "192.0.2.112"

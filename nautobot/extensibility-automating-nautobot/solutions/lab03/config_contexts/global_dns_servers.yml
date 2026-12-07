@@ -1,0 +1,12 @@
+---
+_metadata:
+  name: "Global DNS Servers"
+  weight: 1000
+  is_active: true
+  config_context_schema: "DNS Servers List"
+  roles:
+    - name: "edge"
+    - name: "distribution"
+dns_servers:
+  - "192.0.2.11"
+  - "192.0.2.12"

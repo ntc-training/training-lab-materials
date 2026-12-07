@@ -1,0 +1,12 @@
+.env
+.env.tmp
+.env.bak
+backups/
+nautobot_config.py.tmp
+# The Nautobot image needs only the Dockerfile files: keep the lab folders out of the build context.
+seed/
+demos/
+containerlab/
+diagrams/
+gitserver/
+receiver/

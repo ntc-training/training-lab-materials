@@ -1,0 +1,20 @@
+{
+  "name": "Creating Nautobot Apps",
+  "image": "mcr.microsoft.com/devcontainers/base:noble",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/sshd:1": {},
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12", "installTools": false }
+  },
+  "containerEnv": {
+    "INVOKE_EXAMPLE_APP_NAUTOBOT_VER": "3.2.9",
+    "INVOKE_EXAMPLE_APP_PYTHON_VER": "3.12",
+    "INVOKE_MAINTENANCE_NOTICES_NAUTOBOT_VER": "3.2.9",
+    "INVOKE_MAINTENANCE_NOTICES_PYTHON_VER": "3.12"
+  },
+  "postCreateCommand": "pip install --user poetry invoke cookiecutter",
+  "postStartCommand": "bash .devcontainer/creating-nautobot-apps/csrf-origins.sh",
+  "hostRequirements": { "cpus": 2 },
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Nautobot", "onAutoForward": "notify" } }
+}
